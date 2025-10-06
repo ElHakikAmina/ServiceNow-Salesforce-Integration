@@ -1,0 +1,25 @@
+(function executeRule(current, previous /*null when async*/) {
+
+	// Add your code here
+	try{
+
+		var r = new sn_ws.RESTMessageV2('Connect Salesforce','Create Case');
+		r.setStringParameterNoEscape("subject", current.short_description);
+		r.setStringParameterNoEscape("description",current.dscription);
+		var response = r.execute();
+		var responsebody = response.getBody();
+		var httpstatus = response.getStatusCode();
+
+		if(httpstatus == 201)
+		{
+			var responseObj = JSON.parse(responsebody);
+			var caseID = responseObj.id;
+			current.u_salesforce_case_id = caseID;
+			current.update();
+		}
+	}catch(ex)
+	{
+gs.error('Error occured'+ex.message);
+	}
+
+})(current, previous);
